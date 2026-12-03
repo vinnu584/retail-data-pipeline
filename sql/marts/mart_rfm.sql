@@ -12,9 +12,9 @@ base AS (
 ),
 scored AS (
     SELECT *,
-           6 - ntile(5) OVER (ORDER BY recency_days)       AS r_score,   -- recent = 5
-           ntile(5) OVER (ORDER BY frequency)              AS f_score,
-           ntile(5) OVER (ORDER BY monetary)               AS m_score
+           6 - ntile(5) OVER (ORDER BY recency_days, customer_key)  AS r_score,   -- recent = 5; key breaks ties
+           ntile(5) OVER (ORDER BY frequency, customer_key)     AS f_score,
+           ntile(5) OVER (ORDER BY monetary, customer_key)      AS m_score
     FROM base
 )
 SELECT customer_key, recency_days, frequency, round(monetary, 2) AS monetary,

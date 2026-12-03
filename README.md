@@ -60,7 +60,7 @@ Of 541,909 raw lines, **527,758 valid sales lines** reach `fact_sales`. Every ex
 ![RFM segments](reports/figures/rfm_segments.png)
 
 - **Revenue is highly concentrated:** "Champions" (26% of customers) generate **66% of revenue**. Losing a few of them hurts far more than losing many occasional buyers.
-- **654 "At Risk" customers** used to buy often but haven't ordered for about 5 months. They represent £0.83M in historical revenue and are the natural target for a win-back campaign.
+- **657 "At Risk" customers** used to buy often but haven't ordered for about 5 months. They represent £0.82M in historical revenue and are the natural target for a win-back campaign.
 - **35% of customers ordered only once.**
 
 ![Cohort retention](reports/figures/cohort_retention.png)
@@ -107,6 +107,10 @@ FROM marts.mart_rfm GROUP BY segment ORDER BY revenue DESC;
 - **Test data like code.** Foreign-key and reconciliation tests caught join and filter mistakes during development that would otherwise have silently changed KPIs.
 - **Grain decides everything.** Defining `fact_sales` at invoice-line grain first made every later mart a simple aggregation.
 - **Know your data's history.** The cohort chart taught me about left-censoring: without that context, the strongest-looking cohort would lead to the wrong conclusion.
+
+## Known limitation
+
+Cancellation lines are excluded, but the original invoices they reverse remain in `fact_sales`. For example, a single order of 80,995 units (£168k) on 9 Dec 2011 was cancelled minutes later. Revenue here is therefore **gross revenue before cancellations**. Netting each cancellation against its original line would be the next refinement, and I kept the simpler definition explicit rather than hidden.
 
 ## Next steps
 
