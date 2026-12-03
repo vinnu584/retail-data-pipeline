@@ -1,0 +1,56 @@
+{
+  "raw_rows": 541909,
+  "models": {
+    "staging/stg_transactions": {
+      "rows": 541909,
+      "seconds": 0.22
+    },
+    "marts/dim_date": {
+      "rows": 374,
+      "seconds": 0.01
+    },
+    "marts/dim_product": {
+      "rows": 3798,
+      "seconds": 0.04
+    },
+    "marts/dim_customer": {
+      "rows": 4334,
+      "seconds": 0.04
+    },
+    "marts/fact_sales": {
+      "rows": 527758,
+      "seconds": 0.55
+    },
+    "marts/mart_monthly_kpis": {
+      "rows": 13,
+      "seconds": 0.03
+    },
+    "marts/mart_rfm": {
+      "rows": 4334,
+      "seconds": 0.03
+    },
+    "marts/mart_cohort_retention": {
+      "rows": 91,
+      "seconds": 0.03
+    }
+  },
+  "tests": {
+    "test_fact_sales_fk_customer": 0,
+    "test_fact_sales_fk_date": 0,
+    "test_fact_sales_fk_product": 0,
+    "test_fact_sales_not_null": 0,
+    "test_fact_sales_unique_line": 0,
+    "test_no_cancellations_in_fact": 0,
+    "test_retention_month0_is_100pct": 0,
+    "test_revenue_reconciles": 0,
+    "test_rfm_scores_in_range": 0
+  },
+  "exclusions": {
+    "total_lines": 541909,
+    "cancellations": 9288,
+    "non_product_codes": 2366,
+    "returns_adjustments": 1336,
+    "zero_price": 1161,
+    "missing_customer_id": 135080
+  }
+}
