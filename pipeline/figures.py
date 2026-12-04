@@ -1,8 +1,10 @@
 """Static charts for the README, generated from the warehouse marts."""
+
 from pathlib import Path
 
 import duckdb
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,7 +18,7 @@ def main(db: Path = ROOT / "warehouse" / "retail.duckdb"):
     con = duckdb.connect(str(db), read_only=True)
 
     kpi = con.execute("SELECT year_month, revenue, active_customers FROM marts.mart_monthly_kpis").df()
-    kpi = kpi[kpi["year_month"] < "2011-12"]          # December 2011 is only 9 days
+    kpi = kpi[kpi["year_month"] < "2011-12"]  # December 2011 is only 9 days
     fig, ax1 = plt.subplots(figsize=(9, 4))
     ax1.bar(kpi["year_month"], kpi["revenue"] / 1000, color="#2a6f97")
     ax1.set_ylabel("Revenue (k£)")
@@ -25,7 +27,9 @@ def main(db: Path = ROOT / "warehouse" / "retail.duckdb"):
     ax2.set_ylabel("Active customers", color="#e07a1f")
     ax1.set_title("Monthly revenue and active customers (Dec 2010 – Nov 2011)")
     ax1.tick_params(axis="x", rotation=45)
-    plt.tight_layout(); plt.savefig(FIGS / "monthly_revenue.png", dpi=150); plt.close()
+    plt.tight_layout()
+    plt.savefig(FIGS / "monthly_revenue.png", dpi=150)
+    plt.close()
 
     rfm = con.execute("""SELECT segment, count(*) AS customers, sum(monetary) AS revenue
                          FROM marts.mart_rfm GROUP BY segment ORDER BY revenue""").df()
@@ -35,7 +39,9 @@ def main(db: Path = ROOT / "warehouse" / "retail.duckdb"):
     axes[1].barh(rfm["segment"], 100 * rfm["revenue"] / rfm["revenue"].sum(), color="#2a6f97")
     axes[1].set_title("Share of revenue (%)")
     fig.suptitle("RFM segments: Champions are 26% of customers but 66% of revenue")
-    plt.tight_layout(); plt.savefig(FIGS / "rfm_segments.png", dpi=150); plt.close()
+    plt.tight_layout()
+    plt.savefig(FIGS / "rfm_segments.png", dpi=150)
+    plt.close()
 
     coh = con.execute("SELECT cohort_month, month_number, retention_rate FROM marts.mart_cohort_retention").df()
     piv = coh.pivot(index="cohort_month", columns="month_number", values="retention_rate")
@@ -43,14 +49,16 @@ def main(db: Path = ROOT / "warehouse" / "retail.duckdb"):
     im = ax.imshow(piv.values, cmap="Blues", vmin=0, vmax=0.6, aspect="auto")
     for (i, j), v in np.ndenumerate(piv.values):
         if not np.isnan(v):
-            ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=7,
-                    color="white" if v > 0.45 else "black")
+            ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=7, color="white" if v > 0.45 else "black")
     ax.set_xticks(range(piv.shape[1]), piv.columns)
     ax.set_yticks(range(piv.shape[0]), piv.index)
-    ax.set_xlabel("Months since first purchase"); ax.set_ylabel("Cohort (first purchase month)")
+    ax.set_xlabel("Months since first purchase")
+    ax.set_ylabel("Cohort (first purchase month)")
     ax.set_title("Customer retention by monthly cohort")
     fig.colorbar(im, ax=ax, label="Retention rate")
-    plt.tight_layout(); plt.savefig(FIGS / "cohort_retention.png", dpi=150); plt.close()
+    plt.tight_layout()
+    plt.savefig(FIGS / "cohort_retention.png", dpi=150)
+    plt.close()
     print(f"Figures written to {FIGS}")
 
 

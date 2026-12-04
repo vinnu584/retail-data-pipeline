@@ -1,4 +1,5 @@
 """End-to-end pipeline tests on a small hand-made CSV (run with: pytest)."""
+
 import sys
 from pathlib import Path
 
@@ -44,7 +45,7 @@ def test_fact_excludes_cancellations_postage_and_zero_price(con):
 
 def test_revenue_is_correct(con):
     total = con.execute("SELECT sum(revenue) FROM marts.fact_sales").fetchone()[0]
-    assert float(total) == 2 * 2.5 + 5.0 + 4 * 2.5 + 3 * 5.0 + 5 * 2.5   # 47.5
+    assert float(total) == 2 * 2.5 + 5.0 + 4 * 2.5 + 3 * 5.0 + 5 * 2.5  # 47.5
 
 
 def test_exclusion_counts(con):

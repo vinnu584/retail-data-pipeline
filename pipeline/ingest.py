@@ -1,13 +1,16 @@
 """Extract + load: download the raw Online Retail CSV and load it, untouched, into DuckDB."""
-from pathlib import Path
+
 import urllib.request
+from pathlib import Path
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_CSV = ROOT / "data" / "raw" / "online_retail.csv"
-SOURCE_URL = ("https://raw.githubusercontent.com/databricks/Spark-The-Definitive-Guide/"
-              "master/data/retail-data/all/online-retail-dataset.csv")
+SOURCE_URL = (
+    "https://raw.githubusercontent.com/databricks/Spark-The-Definitive-Guide/"
+    "master/data/retail-data/all/online-retail-dataset.csv"
+)
 
 
 def download(path: Path = RAW_CSV) -> Path:
@@ -22,9 +25,12 @@ def load_raw(con: duckdb.DuckDBPyConnection, csv_path: Path | None = None) -> in
     """Load the CSV as text-typed columns into raw.transactions (types are fixed in staging)."""
     csv_path = csv_path or download()
     con.execute("CREATE SCHEMA IF NOT EXISTS raw")
-    con.execute("""
+    con.execute(
+        """
         CREATE OR REPLACE TABLE raw.transactions AS
         SELECT *, current_timestamp AS _loaded_at
         FROM read_csv(?, header = true, all_varchar = true, encoding = 'latin-1')
-    """, [str(csv_path)])
+    """,
+        [str(csv_path)],
+    )
     return con.execute("SELECT count(*) FROM raw.transactions").fetchone()[0]

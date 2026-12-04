@@ -7,11 +7,12 @@ Usage:
     python pipeline/run.py                      # builds warehouse/retail.duckdb
     python pipeline/run.py --db path/to.duckdb  # custom location
 """
-from pathlib import Path
+
 import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 import duckdb
 
@@ -67,7 +68,8 @@ def exclusion_report(con: duckdb.DuckDBPyConnection) -> dict:
         SELECT count(*) AS total_lines,
                count(*) FILTER (WHERE is_cancellation)                                         AS cancellations,
                count(*) FILTER (WHERE NOT is_cancellation AND is_non_product)                  AS non_product_codes,
-               count(*) FILTER (WHERE NOT is_cancellation AND NOT is_non_product AND quantity <= 0) AS returns_adjustments,
+               count(*) FILTER (WHERE NOT is_cancellation AND NOT is_non_product AND quantity <= 0)
+                                                                                               AS returns_adjustments,
                count(*) FILTER (WHERE NOT is_cancellation AND NOT is_non_product AND quantity > 0
                                 AND unit_price <= 0)                                           AS zero_price,
                count(*) FILTER (WHERE customer_id IS NULL)                                     AS missing_customer_id
